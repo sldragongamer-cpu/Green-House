@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ESP32 Dashboard</title>
+</head>
+<body>
+  <h1>ESP32 Dashboard</h1>
+  <button onclick="sendCommand('forward')">Forward</button>
+  <button onclick="sendCommand('stop')">Stop</button>
+  <button onclick="sendCommand('horn_on')">Horn</button>
+
+  <h2>Command Log</h2>
+  <ul id="log"></ul>
+
+  <script>
+    async function sendCommand(cmd) {
+      await fetch("http://localhost:5000/api/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command: cmd })
+      });
+      loadCommands();
+    }
+
+    async function loadCommands() {
+      const res = await fetch("http://localhost:5000/api/control");
+      const data = await res.json();
+      const log = document.getElementById("log");
+      log.innerHTML = "";
+      data.forEach(c => {
+        const li = document.createElement("li");
+        li.textContent = `${c.command} @ ${new Date(c.timestamp).toLocaleString()}`;
+        log.appendChild(li);
+      });
+    }
+
+    loadCommands();
+  </script>
+</body>
+</html>
